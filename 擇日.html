@@ -162,6 +162,9 @@
     .date-result-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .date-result-date { color: var(--green-dark); font-size: 19px; font-weight: 600; line-height: 1.5; }
     .date-result-day { margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .date-result-rating { margin: 10px 0; color: #946b20; font-size: 13px; line-height: 1.7; }
+    .date-result-rating-stars { letter-spacing: 2px; font-size: 19px; }
+    .date-result-rating-note { display: block; color: var(--muted); font-size: 12px; }
     .date-result-add { flex: 0 0 auto; min-height: 31px; padding: 5px 10px; border: 1px solid var(--green); border-radius: 4px; background: var(--green); color: white; font: inherit; font-size: 10px; cursor: pointer; }
     .date-result-add:disabled { border-color: #d8ddd4; background: #eef0eb; color: #73796e; cursor: default; }
     .date-result-hours { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -196,13 +199,31 @@
     .event-stars-cell.facing { border: 2px solid var(--orange); background: #fbf1eb; }
     .event-stars-layer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 6px; }
     .event-stars-layer span { padding: 2px; background: #ffffffa0; border-radius: 3px; }
+    .event-stars-layer .hour-star-highlight { padding: 5px 3px; border: 2px solid #946b20; background: #fff0bf; color: #62450f; font-weight: 700; box-shadow: 0 2px 5px #62450f26; }
     .event-stars-cell strong { display: block; color: var(--green-dark); font-weight: 500; }
-    .date-almanac-details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; color: #62685d; font-size: 10px; line-height: 1.7; }
+    .date-almanac-details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; color: #62685d; font-size: 12px; line-height: 1.7; }
     .date-almanac-details summary { color: var(--green-dark); cursor: pointer; }
     .date-almanac-warning { margin: 6px 0; color: #8a6335; }
     .date-almanac-section { margin: 8px 0; }
     .date-almanac-section strong { color: #4d5948; }
     .date-almanac-list { margin: 3px 0 0; padding-left: 18px; }
+    .tongshu-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+    .tongshu-facts div { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }
+    .tongshu-facts dt { color: var(--muted); font-size: 11px; }
+    .tongshu-facts dd { margin: 3px 0 0; color: var(--green-dark); font-weight: 600; overflow-wrap: anywhere; }
+    .tongshu-activities { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .tongshu-activities section { padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+    .tongshu-activities .date-almanac-list { display: flex; flex-wrap: wrap; gap: 6px 12px; padding-left: 0; list-style: none; }
+    .tongshu-selected-activity { background: #fff0bf; border-radius: 4px; padding: 4px; font-weight: 600; }
+    .tongshu-entry-source { display: block; color: var(--muted); font-size: 11px; font-weight: 400; overflow-wrap: anywhere; }
+    .tongshu-table-scroll { overflow-x: auto; }
+    .tongshu-hours { width: 100%; min-width: 580px; border-collapse: collapse; }
+    .tongshu-hours th, .tongshu-hours td { padding: 8px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .tongshu-hours caption { text-align: left; padding: 8px 0; font-weight: 600; }
+    .tongshu-hour-symbol { display: inline-block; width: 18px; height: 18px; box-sizing: border-box; border: 2px solid #222; border-radius: 50%; background: white; vertical-align: middle; margin-right: 5px; }
+    .tongshu-hour-symbol.half { background: linear-gradient(to right, #222 50%, white 50%); }
+    .tongshu-hour-symbol.solid { background: #222; }
+    .tongshu-controls { display: flex; gap: 8px; margin: 10px 0; }
     .bazi-panel { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
     .bazi-panel-title { margin: 0; color: var(--green-dark); font-size: 15px; font-weight: 500; }
     .bazi-panel-note, .bazi-owner-message { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
@@ -1017,6 +1038,7 @@
     </main>
 
     <footer>
+      <span>2027 預載通書資料由雲端提供，首次載入後會保存於此瀏覽器。</span>
       <span>你的選擇只儲存在這部裝置的瀏覽器中。</span>
       <span>本工具用於日期整理，不包含通書或擇日建議。</span>
     </footer>
@@ -1025,6 +1047,8 @@
   <script>
     const TOPICS_STORAGE_KEY = "ze-ri-tongshu-topics-v1";
     const CHART_DATA_STORAGE_KEY = "ze-ri-annual-direction-chart-data-v1";
+    const BUNDLED_TOPIC_DATA_VERSION = "2027-10-13-1";
+    const BUNDLED_TOPIC_DATA_VERSION_KEY = "ze-ri-bundled-topic-data-version";
     const CHART_DIRECTION_LABELS = {
       N: { direction_en: "North", direction_zh: "北", trigram_zh: "坎" },
       NE: { direction_en: "Northeast", direction_zh: "東北", trigram_zh: "艮" },
@@ -1359,6 +1383,18 @@
       ["癸亥","水","卯未","寅","卯巳","丙丁","甲","卯","癸","亥","壬","子","巳酉丑","巳","巳","辰","","亥","丑未","IMG_6407.HEIC"]
     ].map((values) => values.slice(0, -1));
     const SOLAR_MOUNTAIN_PERIODS = [
+      ["壬", ["壬","02-04","02-18"], ["丙","08-08","08-23"], ["坤","06-06","06-21"], ["乙","10-08","10-23"]],
+      ["子", ["子","01-21","02-03"], ["午","07-23","08-07"], ["申","05-21","06-05"], ["辰","09-23","10-07"]],
+      ["癸", ["癸","01-06","01-20"], ["丁","07-07","07-22"], ["庚","05-06","05-20"], ["巽","09-08","09-22"]],
+      ["丑", ["丑","12-22","01-05"], ["未","06-22","07-06"], ["酉","04-21","05-05"], ["巳","08-24","09-07"]],
+      ["艮", ["艮","12-07","12-21"], ["坤","06-06","06-21"], ["辛","04-05","04-20"], ["丙","08-08","08-23"]],
+      ["寅", ["寅","11-23","12-06"], ["申","05-21","06-05"], ["戌","03-21","04-04"], ["午","07-23","08-07"]],
+      ["甲", ["甲","11-07","11-22"], ["庚","05-06","05-20"], ["乾","03-06","03-20"], ["丁","07-07","07-22"]],
+      ["卯", ["卯","10-24","11-06"], ["酉","04-21","05-05"], ["亥","02-19","03-05"], ["未","06-22","07-06"]],
+      ["乙", ["乙","10-08","10-23"], ["辛","04-05","04-20"], ["壬","02-04","02-18"], ["坤","06-06","06-21"]],
+      ["辰", ["辰","09-23","10-07"], ["戌","03-21","04-04"], ["子","01-21","02-03"], ["申","05-21","06-05"]],
+      ["巽", ["巽","09-08","09-22"], ["乾","03-06","03-20"], ["癸","01-06","01-20"], ["庚","05-06","05-20"]],
+      ["巳", ["巳","08-24","09-07"], ["亥","02-19","03-05"], ["丑","12-22","01-05"], ["酉","04-21","05-05"]],
       ["丙", ["丙","08-08","08-23"], ["壬","02-04","02-18"], ["艮","12-07","12-21"], ["辛","04-05","04-20"]],
       ["午", ["午","07-23","08-07"], ["子","01-21","02-03"], ["寅","11-23","12-06"], ["戌","03-21","04-04"]],
       ["丁", ["丁","07-07","07-22"], ["癸","01-06","01-20"], ["甲","11-07","11-22"], ["乾","03-06","03-20"]],
@@ -1682,6 +1718,7 @@
         const workbook = topicWorkbookCache.get(record.workbookStorageId) || record.workbook;
         if (!workbook) continue;
         const days = rowsForWorkbookSheet(workbook, "Days");
+        const months = indexRowsBy(rowsForWorkbookSheet(workbook, "Month"), "month_id");
         const byDayId = Object.fromEntries([
           ["Activities", "day_id"],
           ["Hours", "day_id"],
@@ -1694,7 +1731,11 @@
         for (const day of days) {
           const dateKey = String(day.gregorian_date || "").slice(0, 10);
           if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !day.day_id) continue;
-          const dayData = { ...day, dateKey };
+          const month = months.get(day.month_id)?.[0];
+          const dayData = { ...day, dateKey, lunarMonthName: month?.month_name || "",
+            sourceFileName: record.fileName || workbook.fileName || "",
+            sourceDescription: record.source || "",
+            bundledSource: String(record.workbookStorageId || "").includes(":bundled-") };
           for (const [sheetName, key] of [
             ["Activities", "day_id"],
             ["Hours", "day_id"],
@@ -1723,6 +1764,54 @@
     }
 
     async function hydrateTopicWorkbooks() {
+      if (window.location.protocol !== "file:"
+          && localStorage.getItem(BUNDLED_TOPIC_DATA_VERSION_KEY) !== BUNDLED_TOPIC_DATA_VERSION) {
+        const response = await fetch(new URL("./data/seed-2027.json", document.baseURI));
+        if (!response.ok) {
+          throw new Error(`無法載入雲端預載通書資料（HTTP ${response.status}）。`);
+        }
+        const seed = await response.json();
+        if (seed.version !== BUNDLED_TOPIC_DATA_VERSION || !seed.topics
+            || typeof seed.topics !== "object" || Array.isArray(seed.topics)) {
+          throw new Error("雲端預載通書資料版本或格式無效。");
+        }
+        const nextRecords = { ...topicRecords };
+        for (const [topicId, seededRecords] of Object.entries(seed.topics)) {
+          if (!isYearlyExcelTopic(topicId) || !Array.isArray(seededRecords)) {
+            throw new Error(`雲端預載通書資料含無效主題：${topicId}。`);
+          }
+          const config = YEARLY_EXCEL_CONFIGS[topicId];
+          const definition = topicDefinitions.find((topic) => topic.id === topicId);
+          const topicList = [...(nextRecords[topicId] || [])];
+          for (const seededRecord of seededRecords) {
+            if (!Number.isInteger(seededRecord.year) || !seededRecord.workbook
+                || !Array.isArray(seededRecord.workbook.sheets)) {
+              throw new Error(`雲端預載 ${definition.name} 工作簿格式無效。`);
+            }
+            const recordSheet = seededRecord.workbook.sheets.find((sheet) =>
+              sheet.name === config.worksheetName
+            );
+            if (!recordSheet || JSON.stringify(recordSheet.headers) !== JSON.stringify(config.headers)
+                || !Array.isArray(recordSheet.rows)
+                || recordSheet.rows.some((row) => !Array.isArray(row) || row.length !== config.headers.length)) {
+              throw new Error(`雲端預載 ${definition.name} 工作表與應用程式欄位不符。`);
+            }
+            if (topicList.some((record) => record.year === seededRecord.year)) continue;
+            const nextRecord = { ...seededRecord };
+            if (topicId === "li-yang-layer") {
+              const storageId = `${topicId}:${seededRecord.year}:bundled-${BUNDLED_TOPIC_DATA_VERSION}`;
+              await writeAlmanacWorkbook(storageId, seededRecord.workbook);
+              delete nextRecord.workbook;
+              nextRecord.workbookStorageId = storageId;
+            }
+            topicList.push(nextRecord);
+          }
+          nextRecords[topicId] = topicList;
+        }
+        localStorage.setItem(TOPICS_STORAGE_KEY, JSON.stringify(nextRecords));
+        localStorage.setItem(BUNDLED_TOPIC_DATA_VERSION_KEY, BUNDLED_TOPIC_DATA_VERSION);
+        topicRecords = nextRecords;
+      }
       for (const record of recordsForTopic("li-yang-layer")) {
         if (record.workbook) {
           topicWorkbookCache.set(record.workbookStorageId || `legacy:${record.year}`, record.workbook);
@@ -3894,18 +3983,11 @@
     }
 
     function dateSearchAnnualDirection(year, directionCode) {
-      const chart = annualChartData.charts.find((item) => Number(item.gregorian_year) === year);
-      if (!chart) return { error: `缺少 ${year} 年年吉否方位圖，無法確認年星。` };
-      const direction = annualChartData.chartDirections.find((item) =>
-        item.chart_id === chart.id && item.direction_code === directionCode);
-      if (!direction || direction.reading_status !== "confirmed") {
-        return { error: `${year} 年${directionCode}方位尚無已確認的年星資料。` };
-      }
-      const star = Number(direction.star_number);
+      const star = flyingStarForDirection(year, directionCode);
       if (!Number.isInteger(star) || star < 1 || star > 9) {
-        return { error: `${year} 年${direction.direction_zh}方位年星缺漏或無效。` };
+        return { error: `年份或宮位無效，無法計算 ${year} 年${directionCode}宮年星。` };
       }
-      return { chart, direction, star };
+      return { star };
     }
 
     function dateSearchSolarPeriod(moment) {
@@ -4044,26 +4126,17 @@
       const monthStart = ["寅", "申", "巳", "亥"].includes(yearPillar[1]) ? 2
         : ["子", "午", "卯", "酉"].includes(yearPillar[1]) ? 8 : 5;
       const monthCenter = modulo(monthStart - 1 - monthBoundary.month, 9) + 1;
-      const annualChart = annualChartData.charts.find((chart) => Number(chart.gregorian_year) === solarYear);
-      const annualCenter = Number(annualChart?.center_star_number);
-      const annualErrors = new Set();
-      const annualStars = Object.fromEntries(HOUSE_FLYING_GRID.map(([palace]) => {
-        if (palace === "CENTER") {
-          if (!annualChart || !Number.isInteger(annualCenter) || annualCenter < 1 || annualCenter > 9) {
-            annualErrors.add(`${solarYear} 年中宮年星缺漏或無效。`);
-            return [palace, null];
-          }
-          return [palace, annualCenter];
-        }
+      const annualStars = {};
+      for (const [palace] of HOUSE_FLYING_GRID) {
         const annual = dateSearchAnnualDirection(solarYear, palace);
-        if (annual.error) annualErrors.add(annual.error);
-        return [palace, annual.error ? null : annual.star];
-      }));
+        if (annual.error) return { error: annual.error };
+        annualStars[palace] = annual.star;
+      }
       return {
         dateKey, hourBranch, hour, dayPillar, solarYear, yearPillar,
         monthPillar: SEXAGENARY_STEMS[modulo(SEXAGENARY_STEMS.indexOf(yearPillar[0]) % 5 * 2 + 2 + monthBoundary.month, 10)]
           + SEXAGENARY_BRANCHES[modulo(monthBoundary.month + 2, 12)],
-        annualWarning: [...annualErrors].join("；"),
+        annualWarning: "",
         forward: active.forward,
         sitting: housePalaceForMountainIndex(mountainIndex),
         cells: HOUSE_FLYING_GRID.map(([palace, label]) => ({
@@ -4128,7 +4201,7 @@
         return details;
       }
       const house = calculateHouseFlyingStars(moveInHousePeriodSelect.value, houseFacingSelect.value);
-      note.textContent = `${dateKey} ${String(chart.hour).padStart(2, "0")}:00（UTC+8 時辰中點；不換算真太陽時）· 日柱 ${chart.dayPillar} · 年星按立春（${chart.solarYear} 年），月星按節氣、順飛，日／時星${chart.forward ? "順飛" : "逆飛"}。上南下北，綠框坐方、橙框向方。${house.error || `${moveInHousePeriodSelect.value} · ${houseFacingSelect.value}：山／向星沿用住宅宅命盤，不隨日時重新起盤。`}${chart.annualWarning ? ` 年星待核：${chart.annualWarning}` : ""} 沿用現有課程公式，座山時五黃已作硬排除，其他層星數只供查閱，非奇門盤。${hourBranch === "子" ? "子時僅展示當日 00:00；23:00 日界待核，未排晚子圖。" : ""}`;
+      note.textContent = `${dateKey} ${String(chart.hour).padStart(2, "0")}:00（UTC+8 時辰中點；不換算真太陽時）· 日柱 ${chart.dayPillar} · 年星依篩選日期按立春換年（${chart.solarYear} 年），由流年入中星順飛計算九宮，不依賴年吉否方位圖。月星按節氣、順飛，日／時星${chart.forward ? "順飛" : "逆飛"}。上南下北，綠框坐方、橙框向方。${house.error || `${moveInHousePeriodSelect.value} · ${houseFacingSelect.value}：山／向星沿用住宅宅命盤，不隨日時重新起盤。`}${chart.annualWarning ? ` 年星待核：${chart.annualWarning}` : ""} 沿用現有課程公式，座山時五黃已作硬排除，其他層星數只供查閱，非奇門盤。${hourBranch === "子" ? "子時僅展示當日 00:00；23:00 日界待核，未排晚子圖。" : ""}`;
       const calculationDetails = document.createElement("details");
       calculationDetails.className = "date-source-details";
       const calculationSummary = document.createElement("summary");
@@ -4160,6 +4233,10 @@
         ]) {
           const value = document.createElement("span");
           value.textContent = star === null ? `${label}星 待核` : `${label} ${star} · ${FLYING_STAR_LABELS[star]}`;
+          if (label === "時" && [1, 6, 8, 9].includes(star)) {
+            value.className = "hour-star-highlight";
+            value.title = "指定時星重點標示；不代表已覆核或可取用。";
+          }
           layers.append(value);
         }
         item.append(layers);
@@ -4211,6 +4288,8 @@
       dateSearchResults.replaceChildren();
       dateSearchStatus.textContent = "擇日處理中，請稍候…";
       try {
+        await topicWorkbookHydration;
+        if (topicWorkbookLoadError) throw topicWorkbookLoadError;
         // Hidden tabs can suspend animation frames; do not strand a pending search.
         await new Promise((resolve) => {
           const finish = () => {
@@ -4229,49 +4308,104 @@
         console.error("擇日搜尋處理失敗。", error);
         dateSearchHasStarted = false;
         dateSearchResults.replaceChildren();
-        dateSearchStatus.textContent = "擇日處理失敗，未產生可用結果。請重新啟動；若仍失敗，請檢查通書資料。";
+        dateSearchStatus.textContent = error instanceof Error
+          ? `擇日處理失敗，未產生可用結果：${error.message}`
+          : "擇日處理失敗，未產生可用結果。請重新啟動；若仍失敗，請檢查通書資料。";
       } finally {
         if (runId === dateSearchRunId) setDateSearchProcessing(false);
       }
     }
 
+    function tongshuExtraFieldDisplayRows(rows) {
+      const displayed = [];
+      const diHuValues = new Set(rows.filter((row) => row.field_name === "的呼")
+        .map((row) => String(row.value_raw || "").trim()));
+      for (const row of rows) {
+        const value = String(row.value_raw || "");
+        const separator = row.field_name === "正沖" ? value.indexOf("的呼") : -1;
+        const clash = separator >= 0 ? value.slice(0, separator).trim() : "";
+        const diHu = separator >= 0 ? value.slice(separator + 2).trim() : "";
+        if (clash && diHu) {
+          displayed.push({ ...row, value_raw: clash });
+          if (!diHuValues.has(diHu)) {
+            displayed.push({ ...row, field_name: "的呼", value_raw: diHu });
+            diHuValues.add(diHu);
+          }
+        } else {
+          displayed.push(row);
+        }
+      }
+      return displayed;
+    }
+
     function renderLiYangDayDetails(card, dateKey) {
       const day = liYangDayIndex.get(dateKey);
-      if (!day) return;
       const details = document.createElement("details");
       details.className = "date-almanac-details";
+      details.open = true;
       const summary = document.createElement("summary");
-      summary.textContent = "歷陽層上逐日資料 · OCR 初稿／待核對";
+      summary.textContent = `${dateKey} · 通書逐日詳情（歷陽層上）`;
       details.append(summary);
-      const warning = document.createElement("p");
-      warning.className = "date-almanac-warning";
-      warning.textContent = "以下為通書 OCR 擷取原文，資料尚未完成核對；只供查閱，不作已確認吉凶判斷。通書吉課時辰仍以本次用途吉課表為準。";
-      details.append(warning);
-
-      const appendSection = (title, values) => {
+      if (!day) {
+        const missing = document.createElement("p");
+        missing.className = "date-almanac-warning";
+        missing.textContent = "此日期尚無已載入的通書逐日資料；請匯入對應日期的歷陽層上工作簿，不以推算或其他日期資料替代。";
+        details.append(missing);
+        card.append(details);
+        return;
+      }
+      const controls = document.createElement("div");
+      controls.className = "tongshu-controls";
+      for (const [label, open] of [["展開全部詳情", true], ["收起次要詳情", false]]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "text-button";
+        button.textContent = label;
+        button.addEventListener("click", () => {
+          for (const nested of details.querySelectorAll("details")) nested.open = open;
+        });
+        controls.append(button);
+      }
+      details.append(controls);
+      const activities = document.createElement("div");
+      activities.className = "tongshu-activities";
+      const appendSection = (title, values, secondary = true, description = "") => {
         if (!values.length) return;
-        const section = document.createElement("section");
+        const section = document.createElement(secondary ? "details" : "section");
         section.className = "date-almanac-section";
-        const heading = document.createElement("strong");
-        heading.textContent = `${title}（${values.length}）`;
+        const heading = document.createElement(secondary ? "summary" : "strong");
+        heading.textContent = secondary ? `${title}（${values.length}）` : title;
         const list = document.createElement("ul");
         list.className = "date-almanac-list";
         for (const value of values) {
           const item = document.createElement("li");
-          item.textContent = value;
+          item.textContent = value.text;
+          if (value.row.activity && value.row.activity === occasionSelect.value) {
+            item.className = "tongshu-selected-activity";
+            const selected = document.createElement("span");
+            selected.className = "tongshu-entry-source";
+            selected.textContent = "本次用途";
+            item.append(selected);
+          }
           list.append(item);
         }
-        section.append(heading, list);
-        details.append(section);
+        section.append(heading);
+        if (description) {
+          const explanation = document.createElement("p");
+          explanation.textContent = description;
+          section.append(explanation);
+        }
+        section.append(list);
+        (secondary ? details : activities).append(section);
       };
       const formatFields = (row, fields) => fields
         .map(([key, label]) => row[key] ? `${label}：${row[key]}` : "")
         .filter(Boolean)
         .join("；");
-      const withPage = (text, row) => `${text}${row.book_page ? `（來源 p.${row.book_page}）` : ""}`;
+      const entry = (text, row) => ({ text, row });
 
       const facts = [
-        ["農曆", day.lunar_day_text || day.lunar_day],
+        ["農曆", [day.lunarMonthName, day.lunar_day_text || day.lunar_day].filter(Boolean).join(" ")],
         ["日柱", day.day_ganzhi],
         ["九星", day.nine_star],
         ["納音", day.nayin_element],
@@ -4283,59 +4417,97 @@
         ["逐日方位", day.Directions.map((row) => formatFields(row, [
           ["subject", "對象"], ["direction", "方位"], ["instruction_raw", "原文"], ["condition_raw", "條件"]
         ])).filter(Boolean).join("；")]
-      ].filter(([, value]) => value).map(([label, value]) => `${label}：${value}`);
-      const dayFacts = document.createElement("p");
-      dayFacts.className = "date-almanac-section";
-      dayFacts.textContent = `${facts.join("　·　")}${day.book_page ? `　·　來源 p.${day.book_page}` : ""}`;
+      ];
+      const dayFacts = document.createElement("dl");
+      dayFacts.className = "tongshu-facts";
+      for (const [label, value] of facts) {
+        const fact = document.createElement("div");
+        const term = document.createElement("dt");
+        term.textContent = label;
+        const description = document.createElement("dd");
+        description.textContent = value || "未提供";
+        fact.append(term, description);
+        dayFacts.append(fact);
+      }
       details.append(dayFacts);
+      details.append(activities);
 
       const activityGroups = new Map();
       for (const row of day.Activities) {
         const category = row.judgment || "原文未分類";
         if (!activityGroups.has(category)) activityGroups.set(category, []);
-        const text = formatFields(row, [
-          ["activity", "項目"], ["condition_raw", "條件"], ["authority", "來源類別"]
-        ]);
-        if (text) activityGroups.get(category).push(withPage(text, row));
+        const text = [row.activity, row.condition_raw ? `條件：${row.condition_raw}` : ""]
+          .filter(Boolean).join("；");
+        if (text) activityGroups.get(category).push(entry(text, row));
       }
-      for (const [category, values] of activityGroups) appendSection(`通書${category}`, values);
+      for (const category of ["宜", "忌", ...[...activityGroups.keys()].filter((key) => key !== "宜" && key !== "忌")]) {
+        appendSection(category, activityGroups.get(category) || [], false);
+      }
 
-      appendSection("時辰摘錄（非已核准吉時）", day.Hours.map((row) => {
-        const text = formatFields(row, [
-          ["hour_branch", "時支"], ["symbol_raw", "符號"], ["quality", "品質"], ["description_raw", "原文"], ["restriction_raw", "限制"]
-        ]);
-        return text ? withPage(text, row) : "";
-      }).filter(Boolean));
-      appendSection("日標記", day.Markers.map((row) => {
-        const text = formatFields(row, [
-          ["marker", "標記"], ["marker_type", "類別"], ["condition_raw", "條件"]
-        ]);
-        return text ? withPage(text, row) : "";
-      }).filter(Boolean));
-      appendSection("日期事件", day.Events.map((row) => {
-        const text = formatFields(row, [
-          ["event_name", "事件"], ["event_type", "類別"], ["time_raw", "時間"], ["note_raw", "備註"]
-        ]);
-        return text ? withPage(text, row) : "";
-      }).filter(Boolean));
-      appendSection("逐日附加欄位", day.ExtraFields.map((row) => {
-        const text = formatFields(row, [
-          ["field_name", "欄位"], ["value_raw", "原文"], ["authority", "來源類別"]
-        ]);
-        return text ? withPage(text, row) : "";
-      }).filter(Boolean));
-      appendSection("待覆核問題", day.Review.map((row) => {
-        const text = formatFields(row, [
-          ["issue", "問題"], ["value_raw", "原值"], ["required_action", "處理建議"], ["review_state", "狀態"]
-        ]);
-        return text ? withPage(text, row) : "";
-      }).filter(Boolean));
-      if (day.review_status || day.detail_coverage) {
-        const reviewNote = document.createElement("p");
-        reviewNote.className = "date-almanac-warning";
-        reviewNote.textContent = `資料狀態：${day.review_status || "未標示"}；細節涵蓋：${day.detail_coverage || "未標示"}。`;
-        details.append(reviewNote);
+      const hourScroll = document.createElement("div");
+      hourScroll.className = "tongshu-table-scroll";
+      const hourTable = document.createElement("table");
+      hourTable.className = "tongshu-hours";
+      hourTable.createCaption().textContent = "時辰摘錄（非已核准吉時）";
+      const header = hourTable.createTHead().insertRow();
+      for (const title of ["時支", "符號／品質", "原文", "限制"]) {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = title;
+        header.append(cell);
       }
+      const body = hourTable.createTBody();
+      for (const row of day.Hours) {
+        const line = body.insertRow();
+        line.insertCell().textContent = row.hour_branch || "未提供";
+        const symbolCell = line.insertCell();
+        const providedText = (value) => {
+          const text = String(value || "").trim();
+          return text === "未提供" ? "" : text;
+        };
+        const symbol = providedText(row.symbol_raw);
+        const quality = providedText(row.quality);
+        const symbolClasses = { "半黑圓": "half", "空心圓": "hollow", "實心圓": "solid" };
+        if (Object.prototype.hasOwnProperty.call(symbolClasses, symbol)) {
+          const indicator = document.createElement("span");
+          indicator.className = `tongshu-hour-symbol ${symbolClasses[symbol]}`;
+          indicator.setAttribute("role", "img");
+          indicator.setAttribute("aria-label", symbol);
+          indicator.title = symbol;
+          symbolCell.append(indicator);
+          if (quality && quality !== symbol) symbolCell.append(document.createTextNode(quality));
+        } else {
+          symbolCell.textContent = [symbol, quality].filter(Boolean).join("／");
+        }
+        line.insertCell().textContent = row.description_raw || "未提供";
+        line.insertCell().textContent = providedText(row.restriction_raw);
+      }
+      if (!day.Hours.length) {
+        const cell = body.insertRow().insertCell();
+        cell.colSpan = 4;
+        cell.textContent = "此日期未提供時辰摘錄，不補造吉時。";
+      }
+      hourScroll.append(hourTable);
+      details.append(hourScroll);
+      appendSection("日標記", day.Markers.map((row) => {
+        const text = [row.marker, row.condition_raw ? `條件：${row.condition_raw}` : ""]
+          .filter(Boolean).join("；");
+        return text ? entry(text, row) : "";
+      }).filter(Boolean), true, "當天屬於什麼特殊日子。");
+      appendSection("日期事件", day.Events.map((row) => {
+        const text = [row.event_name, formatFields(row, [
+          ["time_raw", "時間"], ["note_raw", "備註"]
+        ])].filter(Boolean).join("；");
+        return text ? entry(text, row) : "";
+      }).filter(Boolean), true, "通書記載的當天事件；如有時間及備註，一併列出。");
+      appendSection("逐日附加欄位", tongshuExtraFieldDisplayRows(day.ExtraFields).map((row) => {
+        const label = row.field_name === "正沖" ? "正沖（相沖的干支年份及年齡）"
+          : row.field_name === "的呼" ? "的呼（原文）" : "";
+        const text = label ? `${label}：${row.value_raw || ""}` : formatFields(row, [
+          ["field_name", "欄位"], ["value_raw", "原文"]
+        ]);
+        return text ? entry(text, row) : "";
+      }).filter(Boolean));
       card.append(details);
     }
 
@@ -4667,7 +4839,34 @@
       return index >= 0 && ["NE", "SE", "SW", "NW"].includes(housePalaceForMountainIndex(index));
     }
 
-    function filterAlmanacNatalCourses(days, people, year = 2027) {
+    function moveInAnnualShaForDate(dateKey, sittingDegree) {
+      if (!dateSearchDateKey(dateKey) || !Number.isFinite(sittingDegree)
+        || sittingDegree < 0 || sittingDegree >= 360) {
+        return { error: "日期或實測住宅坐方角度無效，年三煞待核，不可取用。" };
+      }
+      const [year, month, day] = dateKey.split("-").map(Number);
+      const lichun = solarTermMoment(year, 2);
+      if (!lichun || !Number.isFinite(lichun.getTime())) {
+        return { error: "立春資料缺漏，年三煞待核，不可取用。" };
+      }
+      const start = Date.UTC(year, month - 1, day, -8);
+      const end = start + 24 * 3600000 - 1;
+      const years = [...new Set([start, end].map((moment) => moment < lichun.getTime() ? year - 1 : year))];
+      const checks = years.map((solarYear) => {
+        const yearPillar = sexagenaryPillar(solarYear - 4);
+        const blocked = dongTuShaAtDegree(yearPillar[1], sittingDegree);
+        return { solarYear, yearPillar, blocked };
+      });
+      if (checks.some((check) => check.blocked === null)) {
+        return { error: "年支無效，年三煞待核，不可取用。" };
+      }
+      const blocked = checks.filter((check) => check.blocked);
+      return { checks, exclusionReason: blocked.length
+        ? `${blocked.map((check) => `${check.solarYear} ${check.yearPillar}年`).join("／")}三煞入實測住宅坐方 ${sittingDegree}°，該節氣年不可入宅安香。${years.length > 1 ? "此日跨立春，兩個節氣年均須通過；不放行整日。" : ""}`
+        : "" };
+    }
+
+    function filterAlmanacNatalCourses(days, people, year = 2027, options = {}) {
       if (!people.length || people.some((person) => person.error)) {
         return { error: "全部屋主／用床者本命必須完成後才能審核通書日柱。" };
       }
@@ -4706,6 +4905,15 @@
           excluded.push({ ...result, ownerMatches, exclusionReason: dateReasons.join("；") });
           continue;
         }
+        let annualSha;
+        if (options.checkAnnualSha) {
+          annualSha = moveInAnnualShaForDate(dateKey, options.sittingDegree);
+          if (annualSha.error || annualSha.exclusionReason) {
+            excluded.push({ ...result, ownerMatches, annualSha,
+              exclusionReason: annualSha.error || annualSha.exclusionReason });
+            continue;
+          }
+        }
         const warnings = ["僅完成日柱及時柱本命審核；通書用途／時辰、完整日課組合、山家、太陽及飛星未完成覆核，不可取用。"];
         if (!["confirmed", "已校对", "已校對"].includes(day.review_status)) warnings.push("通書逐日日柱尚未校對；本命結果只供待核查閱。");
         const hours = [...SEXAGENARY_BRANCHES].map((branch, index) => {
@@ -4723,13 +4931,83 @@
               : `${String(index * 2 - 1).padStart(2, "0")}:00–${String(index * 2).padStart(2, "0")}:59`,
             warnings: hourWarnings, exclusionReason: reasons.join("；") };
         });
-        const evaluated = { ...result, ownerMatches, hours, warnings };
+        const evaluated = { ...result, ownerMatches, hours, warnings, annualSha };
         if (hours.some((hour) => hour.accepted)) accepted.push(evaluated);
         else excluded.push({ ...evaluated, exclusionReason: "十二時辰對本次所有人員均無可保留時柱；不放寬避忌。" });
       }
       accepted.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
       excluded.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
       return { accepted, excluded, counts };
+    }
+
+    function filterDiagonalMoveInCourses(days, people, mountain, sittingDegree, year = 2027) {
+      if (!isDiagonalHouseFacing(`${mountain}山`)) {
+        return { error: "四隅入宅安香須指定有效四隅座山，不借用相鄰坐向。" };
+      }
+      if (!Number.isFinite(sittingDegree) || sittingDegree < 0 || sittingDegree >= 360) {
+        return { error: "實測住宅坐方角度無效，年三煞待核，不可取用。" };
+      }
+      const natal = filterAlmanacNatalCourses(days, people, year,
+        { checkAnnualSha: true, sittingDegree });
+      if (natal.error) return natal;
+      if (!natal.accepted.length) return { ...natal, rejectedHourCount: 0 };
+      const solar = filterMoveInSolarDates(natal.accepted, mountain);
+      if (solar.error) return { ...natal, error: solar.error };
+      const flying = filterMoveInHourFiveYellow(solar.accepted.map((result) => ({
+        ...result,
+        hourRows: [{
+          keptHours: result.hours.filter((hour) => hour.accepted),
+          excludedHours: result.hours.filter((hour) => !hour.accepted)
+        }]
+      })), mountain);
+      const restoreHours = (result) => {
+        const kept = new Set(result.hourRows[0].keptHours.map((hour) => hour.branch));
+        const excluded = new Map(result.hourRows[0].excludedHours.map((hour) => [hour.branch, hour]));
+        return { ...result, warnings: result.warnings.map((warning, index) => index === 0
+          ? "已完成日／時柱本命、實測坐方年三煞、太陽範圍及坐山時五黃篩選；通書用途／原書吉時、完整日課組合及其他山家覆核未完成，不可取用。"
+          : warning), hours: result.hours.map((hour) => kept.has(hour.branch)
+          ? hour : { ...excluded.get(hour.branch), accepted: false }) };
+      };
+      return { ...natal, accepted: flying.accepted.map(restoreHours),
+        excluded: [...natal.excluded, ...solar.excluded, ...flying.excluded.map(restoreHours)],
+        rejectedHourCount: flying.rejectedHourCount };
+    }
+
+    function candidateStarRating(result) {
+      const allPeopleBenefit = (matches) => Array.isArray(matches) && matches.length > 0
+        && matches.every((match) => !match.error && Array.isArray(match.avoid)
+          && match.avoid.length === 0 && Array.isArray(match.benefits) && match.benefits.length > 0);
+      const solarPoints = result.solarWarning ? 0
+        : (result.solarMatches || []).reduce((points, match) =>
+          Math.max(points, match.rank === 1 ? 2 : [2, 3, 4].includes(match.rank) ? 1 : 0), 0);
+      const dayPoints = allPeopleBenefit(result.ownerMatches) ? 1 : 0;
+      const retainedHours = result.hourRows
+        ? result.hourRows.flatMap((row) => row.keptHours)
+        : (result.hours || []).filter((hour) => hour.accepted);
+      const hourPoints = retainedHours.some((hour) => allPeopleBenefit(hour.ownerMatches)) ? 1 : 0;
+      return { stars: 1 + solarPoints + dayPoints + hourPoints, solarPoints, dayPoints, hourPoints };
+    }
+
+    function renderCandidateStarRating(result) {
+      const rating = candidateStarRating(result);
+      const panel = document.createElement("div");
+      panel.className = "date-result-rating";
+      const stars = document.createElement("span");
+      stars.className = "date-result-rating-stars";
+      stars.setAttribute("role", "img");
+      stars.setAttribute("aria-label", `有利匹配 ${rating.stars}／5 星`);
+      stars.textContent = "★".repeat(rating.stars) + "☆".repeat(5 - rating.stars);
+      const score = document.createElement("span");
+      score.textContent = ` ${rating.stars}／5 · 有利匹配`;
+      const note = document.createElement("span");
+      note.className = "date-result-rating-note";
+      note.textContent = `候選基礎 1 + 太陽 ${rating.solarPoints} + 全員日柱有利 ${rating.dayPoints} + 保留時辰全員有利 ${rating.hourPoints}。星越多代表有利匹配越多，不代表已覆核或可取用。`;
+      panel.append(stars, score, note);
+      return panel;
+    }
+
+    function candidatesByDescendingDate(results) {
+      return [...results].sort((a, b) => b.dateKey.localeCompare(a.dateKey));
     }
 
     function renderDiagonalAlmanacResults(activity) {
@@ -4745,28 +5023,40 @@
       // Read workbook rows directly so duplicate dates are not hidden by the display index.
       const days = recordsForTopic("li-yang-layer").filter((record) => Number(record.year) === 2027)
         .flatMap((record) => rowsForWorkbookSheet(topicWorkbookCache.get(record.workbookStorageId) || record.workbook, "Days"));
-      const filtered = filterAlmanacNatalCourses(days, people);
+      const mountain = /^(.+)山/.exec(houseFacingSelect.value)?.[1] || "";
+      const filtered = activity === "入宅"
+        ? filterDiagonalMoveInCourses(days, people, mountain, compassDegreeValue(moveInRearDegree))
+        : filterAlmanacNatalCourses(days, people);
       if (filtered.error) {
         dateSearchStatus.textContent = filtered.error;
         return;
       }
-      dateSearchStatus.textContent = `${activity} · ${houseFacingSelect.value} · 通書本命審核：${filtered.counts.sourceDays} 筆有效日期來源，${filtered.accepted.length} 個日期保留本命時柱，${filtered.excluded.length} 個日期淘汰／待核，${filtered.counts.invalid} 筆無效日期。每個保留日期審核全天十二完整時柱；全部仍待用途、日課與方位覆核，不等於原書吉時或可取用。`;
+      const workflow = activity === "入宅"
+        ? "通書日柱無本命避忌 → 實測坐方年三煞（立春換年、廣域交界不取） → 十二完整時柱本命 → 太陽範圍 → 坐山時五黃。"
+        : "";
+      dateSearchStatus.textContent = `${activity} · ${houseFacingSelect.value} · 通書本命審核：${filtered.counts.sourceDays} 筆有效日期來源，${filtered.accepted.length} 個日期保留時柱，${filtered.excluded.length} 個日期淘汰／待核，${filtered.counts.invalid} 筆無效日期。${workflow}每個保留日期審核全天十二完整時柱；全部仍待用途、日課與方位覆核，不等於原書吉時或可取用。`;
       const appendText = (parent, text) => {
         const paragraph = document.createElement("p");
         paragraph.textContent = text;
         parent.append(paragraph);
       };
       const label = activity === "安床" ? "用床者" : "屋主";
-      for (const result of filtered.accepted) {
+      for (const result of candidatesByDescendingDate(filtered.accepted)) {
         const article = document.createElement("article");
         article.className = "date-search-result";
         const heading = document.createElement("h4");
         heading.textContent = `${result.dateKey} · 通書 ${result.dayPillar} · 本命日期保留，待核不可取用`;
         article.append(heading);
+        article.append(renderCandidateStarRating(result));
+        if (result.annualSha) {
+          appendText(article, `實測坐方 ${compassDegreeValue(moveInRearDegree)}°：${result.annualSha.checks.map((check) =>
+            `${check.solarYear} ${check.yearPillar}年三煞未入坐方`).join("；")}。${(result.solarMatches || []).map((match) => match.label).join("、")}。`);
+        }
+        renderLiYangDayDetails(article, result.dateKey);
         article.append(renderNatalMatchTable(result.ownerMatches.map((match) => ({ label: "通書日柱", match })), label));
         const hoursPanel = document.createElement("details");
         const hoursSummary = document.createElement("summary");
-        hoursSummary.textContent = `查看全天十二時柱審核：${result.hours.filter((hour) => hour.accepted).length} 個本命保留、${result.hours.filter((hour) => !hour.accepted).length} 個淘汰`;
+        hoursSummary.textContent = `查看全天十二時柱審核：${result.hours.filter((hour) => hour.accepted).length} 個${activity === "入宅" ? "篩選" : "本命"}保留、${result.hours.filter((hour) => !hour.accepted).length} 個淘汰`;
         hoursPanel.append(hoursSummary);
         let hoursRendered = false;
         hoursPanel.addEventListener("toggle", () => {
@@ -4776,16 +5066,18 @@
             const details = document.createElement("details");
             details.className = "date-source-details";
             const summary = document.createElement("summary");
-            summary.textContent = `${hour.branch}時 ${hour.range} · ${hour.hourPillar} · ${hour.accepted ? "本命保留，待核不可取用" : "本命淘汰"}`;
+            summary.textContent = `${hour.branch}時 ${hour.range} · ${hour.hourPillar} · ${hour.accepted
+              ? `${activity === "入宅" ? "篩選" : "本命"}保留，待核不可取用`
+              : `${activity === "入宅" ? "篩選" : "本命"}淘汰`}`;
             details.append(summary);
             if (hour.exclusionReason) appendText(details, hour.exclusionReason);
             if (hour.warnings.length) appendText(details, hour.warnings.join("；"));
             if (hour.accepted) details.append(renderNatalMatchTable(hour.ownerMatches.map((match) => ({ label: hour.hourPillar, match })), label));
+            if (hour.accepted && activity === "入宅") details.append(renderEventFlyingStars(result.dateKey, hour.branch, mountain));
             hoursPanel.append(details);
           }
         });
         article.append(hoursPanel);
-        renderLiYangDayDetails(article, result.dateKey);
         dateSearchResults.append(article);
       }
       const excluded = document.createElement("details");
@@ -4840,19 +5132,19 @@
         paragraph.textContent = text;
         parent.append(paragraph);
       };
-      for (const result of filtered.accepted) {
+      for (const result of candidatesByDescendingDate(filtered.accepted)) {
         const article = document.createElement("article");
         article.className = "date-search-result";
         const heading = document.createElement("h4");
         heading.textContent = `${result.dateKey} · ${result.dayPillar} · ${result.usable ? "完成指定檢查" : "待核 · 不可取用"}`;
         article.append(heading);
-        appendText(article, `${isBed ? "嫁娶新婚安床" : activity}原表：${record.source || record.workbook.fileName}；住宅 ${houseFacingSelect.value}，${positionLabel} ${result.startMountain}${isBed ? `，床頭 ${document.querySelector("#bed-head-degree").value}°` : ""}。${result.solarWarning ? "太陽加強資料不足，未作匹配結論" : result.solarMatches.map((match) => match.label).join("、") || "未命中太陽加強範圍（不因此淘汰）"}。${result.reviewSource ? `覆核來源：${result.reviewSource}` : ""}`);
-        if (result.warnings.length) appendText(article, result.warnings.join("；"));
+        article.append(renderCandidateStarRating(result));
+        renderLiYangDayDetails(article, result.dateKey);
         article.append(renderNatalMatchTable(result.ownerMatches.map((match) => ({ label: `${result.dateKey} 日柱`, match })), isBed ? "用床者" : "屋主"));
         for (const item of result.hourRows) {
-          appendText(article, `原表吉時：${item.row[isBed ? "吉时原文" : "吉时"] || "缺漏"}；月令管局：${item.row["管局 / 月规则"] || "缺漏"}；備註／尾注：${item.row[isBed ? "附注 / 尾注" : "状态 / 备注"] || "無"}；吉時編號：${item.row["吉时编号"] || "缺漏"}（不推斷）；來源：${item.row["来源页"] || item.row["来源"] || record.source || "待核"}`);
+          if (isBed) appendText(article, `原表吉時：${item.row["吉时原文"] || "缺漏"}；月令管局：${item.row["管局 / 月规则"] || "缺漏"}；備註／尾注：${item.row["附注 / 尾注"] || "無"}；吉時編號：${item.row["吉时编号"] || "缺漏"}（不推斷）；來源：${item.row["来源页"] || item.row["来源"] || record.source || "待核"}`);
           for (const hour of item.keptHours) {
-            appendText(article, `${hour.branch}時 · ${hour.hourPillar} · ${hour.range}：${!result.usable || hour.warnings.length ? "待核不可取用" : "完成指定檢查"}。${hour.warnings.join("；")}`);
+            if (isBed) appendText(article, `${hour.branch}時 · ${hour.hourPillar} · ${hour.range}：${!result.usable || hour.warnings.length ? "待核不可取用" : "完成指定檢查"}。${hour.warnings.join("；")}`);
             article.append(renderNatalMatchTable(hour.ownerMatches.map((match) => ({ label: `${hour.branch}時`, match })), isBed ? "用床者" : "屋主"));
             if (hour.chart && !hour.chart.error) {
               const cell = hour.chart.cells.find((item) => item.palace === hour.chart.sitting);
@@ -4861,7 +5153,6 @@
           }
           if (item.excludedHours.length) appendText(article, item.excludedHours.map((hour) => `${hour.branch}時淘汰：${hour.exclusionReason}`).join("；"));
         }
-        renderLiYangDayDetails(article, result.dateKey);
         dateSearchResults.append(article);
       }
       const details = document.createElement("details");
@@ -4983,7 +5274,7 @@
         showEmptyMessage("沒有同時通過本命日期、原表時支、太陽日期範圍及座山時五黃排除的結果；請查看淘汰／待核原因。不補時辰、不放寬條件或借用其他坐向。");
         return;
       }
-      for (const result of results) {
+      for (const result of candidatesByDescendingDate(results)) {
         const card = document.createElement("article");
         card.className = "date-search-result";
         const head = document.createElement("div");
@@ -5005,6 +5296,8 @@
         head.append(dateInfo, addButton);
 
         card.append(head);
+        card.append(renderCandidateStarRating(result));
+        renderLiYangDayDetails(card, result.dateKey);
         const solarInfo = document.createElement("p");
         solarInfo.className = "date-result-meta";
         solarInfo.textContent = `太陽優先第 ${result.solarRank} · 座山 ${mountain}：${result.solarMatches.map((match) =>
