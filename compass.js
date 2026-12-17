@@ -3,9 +3,9 @@
 
   const mountains = root.Tongshu.MOUNTAINS;
   const rings = [
-    { name: "地盤正針", offset: 0, inner: 72, outer: 106 },
-    { name: "人盤中針", offset: -7.5, inner: 106, outer: 140 },
-    { name: "天盤縫針", offset: 7.5, inner: 140, outer: 174 }
+    { name: "地盤正針", offset: 0, inner: 78, outer: 106 },
+    { name: "人盤中針", offset: -7.5, inner: 106, outer: 133 },
+    { name: "天盤縫針", offset: 7.5, inner: 133, outer: 160 }
   ];
   const normalize = (value) => {
     const result = value % 360;
@@ -38,12 +38,12 @@
 
   function renderDial(dial) {
     const ns = "http://www.w3.org/2000/svg";
-    function shape(tag, attributes, text) {
+    function shape(tag, attributes, text, parent = wheel) {
       const node = document.createElementNS(ns, tag);
       node.setAttribute("aria-hidden", "true");
       for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
       if (text !== undefined) node.textContent = text;
-      dial.append(node);
+      parent.append(node);
       return node;
     }
     function point(degrees, radius) {
@@ -51,7 +51,13 @@
       return [200 + Math.sin(angle) * radius, 200 - Math.cos(angle) * radius];
     }
     dial.replaceChildren();
-    [72, 106, 140, 174, 181].forEach((radius) =>
+    const wheel = document.createElementNS(ns, "g");
+    wheel.setAttribute("aria-hidden", "true");
+    wheel.setAttribute("class", "compass-wheel");
+    dial.append(wheel);
+    [160, 133, 106, 78].forEach((radius, index) =>
+      shape("circle", { cx: 200, cy: 200, r: radius, class: `compass-band compass-band-${index}` }));
+    [78, 106, 133, 160, 166, 192].forEach((radius) =>
       shape("circle", { cx: 200, cy: 200, r: radius, class: "compass-circle" }));
     rings.forEach((ring) => {
       mountains.forEach((mountain, index) => {
@@ -59,25 +65,35 @@
         const [x2, y2] = point(index * 15 + ring.offset - 7.5, ring.outer);
         shape("line", { x1, y1, x2, y2, class: "compass-line" });
         const [x, y] = point(index * 15 + ring.offset, (ring.inner + ring.outer) / 2);
-        shape("text", { x, y, class: "compass-mountain", "data-ring": ring.name }, mountain);
+        shape("text", { x, y, class: "compass-mountain", "data-ring": ring.name,
+          transform: `rotate(${index * 15 + ring.offset} ${x} ${y})` }, mountain);
       });
     });
-    for (let degree = 0; degree < 360; degree += 5) {
-      const [x1, y1] = point(degree, 181);
-      const [x2, y2] = point(degree, degree % 15 === 0 ? 188 : 185);
+    for (let degree = 0; degree < 360; degree++) {
+      const [x1, y1] = point(degree, 166);
+      const [x2, y2] = point(degree, degree % 10 === 0 ? 174 : degree % 5 === 0 ? 171 : 169);
       shape("line", { x1, y1, x2, y2, class: "compass-line" });
-      if (degree % 45 === 0) {
-        const [x, y] = point(degree, 190);
-        shape("text", { x, y, class: "compass-degree" }, String(degree));
+      if (degree % 30 === 0) {
+        const [x, y] = point(degree, 182);
+        shape("text", { x, y, class: "compass-degree",
+          transform: `rotate(${degree} ${x} ${y})` }, String(degree));
       }
     }
     [..."坎艮震巽離坤兌乾"].forEach((trigram, index) => {
-      const [x, y] = point(index * 45, 50);
-      shape("text", { x, y, class: "compass-trigram" }, trigram);
+      const degrees = index * 45;
+      const [x, y] = point(degrees, 65);
+      shape("text", { x, y, class: "compass-trigram",
+        transform: `rotate(${degrees} ${x} ${y})` }, trigram);
+      const [symbolX, symbolY] = point(degrees, 46);
+      shape("text", { x: symbolX, y: symbolY, class: "compass-trigram-symbol",
+        transform: `rotate(${degrees} ${symbolX} ${symbolY})` }, [..."☵☶☳☴☲☷☱☰"][index]);
     });
-    const needle = shape("path", { d: "M 200 28 L 195 200 L 200 218 L 205 200 Z", class: "compass-needle", visibility: "hidden" });
-    shape("circle", { cx: 200, cy: 200, r: 6, class: "compass-center" });
-    return needle;
+    shape("circle", { cx: 200, cy: 200, r: 26, class: "compass-hub" });
+    shape("line", { x1: 200, y1: 5, x2: 200, y2: 395, class: "compass-crosshair" }, undefined, dial);
+    shape("line", { x1: 5, y1: 200, x2: 395, y2: 200, class: "compass-crosshair" }, undefined, dial);
+    shape("path", { d: "M 200 5 L 194 17 L 206 17 Z", class: "compass-pointer" }, undefined, dial);
+    shape("circle", { cx: 200, cy: 200, r: 4, class: "compass-center" }, undefined, dial);
+    return wheel;
   }
 
   function init(onConfirm) {
@@ -86,11 +102,12 @@
     const start = document.getElementById("compass-start");
     const confirm = document.getElementById("compass-confirm");
     const headingText = document.getElementById("compass-heading");
+    const sittingText = document.getElementById("compass-sitting");
     const accuracyText = document.getElementById("compass-accuracy");
     const directionText = document.getElementById("compass-direction");
     const ringText = document.getElementById("compass-rings");
     const status = document.getElementById("compass-status");
-    const needle = renderDial(dial);
+    const wheel = renderDial(dial);
     let active = false, current = null, timer = null, requestId = 0;
 
     function stop() {
@@ -106,11 +123,12 @@
     }
     function clearReading() {
       headingText.textContent = "--.-°";
+      sittingText.textContent = "--.-°";
       accuracyText.textContent = "設備精度：尚無讀數";
       directionText.textContent = "等待羅盤讀數";
       ringText.textContent = "三盤山位：尚無讀數";
       dial.setAttribute("aria-label", "三合羅盤，北方朝上");
-      needle.setAttribute("visibility", "hidden");
+      wheel.removeAttribute("transform");
     }
     function onOrientation(event) {
       if (!active) return;
@@ -141,14 +159,14 @@
       }, 8000);
       current = directionForHeading(heading);
       headingText.textContent = `${current.facingDegree.toFixed(2)}°`;
+      sittingText.textContent = `${current.sittingDegree.toFixed(2)}°`;
       accuracyText.textContent = Number.isFinite(event.webkitCompassAccuracy)
         ? `設備報告精度：±${event.webkitCompassAccuracy.toFixed(1)}°`
         : "設備未提供羅盤精度。";
       directionText.textContent = `${current.sitting}山 ${current.facing}向；坐山 ${current.sittingDegree.toFixed(2)}°`;
       ringText.textContent = rings.map((ring) =>
         `${ring.name}：${mountainAt(current.facingDegree, ring.offset)}`).join("；");
-      needle.setAttribute("transform", `rotate(${current.facingDegree} 200 200)`);
-      needle.setAttribute("visibility", "visible");
+      wheel.setAttribute("transform", `rotate(${-current.facingDegree} 200 200)`);
       dial.setAttribute("aria-label", `三合羅盤，向首 ${current.facingDegree.toFixed(2)} 度，${current.sitting}山 ${current.facing}向`);
       confirm.disabled = false;
       const ready = "讀數已就緒，保持手機水平並按「確認並填入」。";

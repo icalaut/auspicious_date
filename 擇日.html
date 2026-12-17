@@ -36,11 +36,15 @@
           <summary>三合羅盤 · 測量住宅坐向</summary>
           <p>在屋內將手機水平放置，手機頂端垂直朝向住宅正面外側（向首），再按「啟動」。確認讀數後按「確認」，自動填入坐山、向首及坐山角度。</p>
           <p class="muted">由內至外為地盤正針、人盤中針及天盤縫針；坐向以地盤正針計算。此盤不包含分金或二十八宿。</p>
+          <p class="muted">紅色準線上方為向首，下方為坐山；羅盤隨方向轉動。</p>
           <p class="muted">需要支援方向感測器的手機及瀏覽器權限。請遠離金屬和磁石；設備讀數可能以磁北為準，未修正磁偏角。</p>
           <div class="compass-layout">
             <svg id="compass-dial" class="compass-dial" viewBox="0 0 400 400" role="img" aria-label="三合羅盤，北方朝上"></svg>
             <div class="compass-info">
-              <p class="compass-reading" id="compass-heading">--.-°</p>
+              <div class="compass-readings">
+                <p><span>向首</span><strong id="compass-heading">--.-°</strong></p>
+                <p><span>坐山</span><strong id="compass-sitting">--.-°</strong></p>
+              </div>
               <p class="muted" id="compass-accuracy">設備精度：尚無讀數</p>
               <p id="compass-direction">等待羅盤讀數</p>
               <p id="compass-rings">三盤山位：尚無讀數</p>

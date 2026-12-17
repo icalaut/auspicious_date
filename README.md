@@ -23,7 +23,8 @@ descending, then date ascending. The application also provides:
 - A three-ring 三合羅盤 can fill in sitting, facing, and measured sitting
   angle from a phone compass. Inside the house, keep the phone flat with its
   top pointing outward, perpendicular to the facing wall; select 啟動, grant
-  sensor permission, then select 確認. It uses the 地盤正針 for the house direction. The dial does
+  sensor permission, then select 確認. The dial rotates beneath fixed crosshairs;
+  its top marks facing and its bottom marks sitting. It uses the 地盤正針 for the house direction. The dial does
   not include every traditional ring, and the sensor's north reference can
   be magnetic; no magnetic declination correction is applied. Sensors need a
   compatible phone, permission and a secure browser context; if unavailable,

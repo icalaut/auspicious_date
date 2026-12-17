@@ -43,17 +43,27 @@ summary { cursor: pointer; }
 .compass { margin: 14px 0; padding: 14px; border: 1px solid #d6c49c; border-radius: 9px; background: #fffaf0; }
 .compass > summary { color: #674b21; font-weight: 700; }
 .compass[open] > summary { margin-bottom: 10px; }
-.compass-layout { display: grid; grid-template-columns: minmax(0, 420px) minmax(190px, 1fr); align-items: center; gap: 18px; }
-.compass-dial { display: block; width: 100%; max-width: 420px; aspect-ratio: 1; border-radius: 50%; background: #f7ebc7; }
-.compass-circle, .compass-line { fill: none; stroke: #8d7441; stroke-width: .8; }
-.compass-mountain, .compass-trigram, .compass-degree { fill: #44331e; text-anchor: middle; dominant-baseline: central; }
-.compass-mountain { font-size: 15px; font-weight: 600; }
-.compass-trigram { font-size: 17px; font-weight: 700; fill: #9c3e2d; }
-.compass-degree { font-size: 11px; }
-.compass-needle { fill: #b53327; opacity: .8; }
-.compass-center { fill: #b53327; stroke: #fffaf0; stroke-width: 2; }
+.compass-layout { display: grid; grid-template-columns: minmax(0, 500px) minmax(190px, 1fr); align-items: center; gap: 18px; }
+.compass-dial { display: block; width: 100%; max-width: 500px; aspect-ratio: 1; border-radius: 50%; background: #f3e5b7; }
+.compass-band { stroke: none; }
+.compass-band-0 { fill: #f5dfac; }
+.compass-band-1 { fill: #faf0d0; }
+.compass-band-2 { fill: #f0dfb2; }
+.compass-band-3 { fill: #f9f2da; }
+.compass-circle, .compass-line { fill: none; stroke: #806b46; stroke-width: .75; }
+.compass-mountain, .compass-trigram, .compass-trigram-symbol, .compass-degree { fill: #352b20; text-anchor: middle; dominant-baseline: central; }
+.compass-mountain { font-size: 14px; font-weight: 700; }
+.compass-trigram { font-size: 13px; font-weight: 700; fill: #8d3529; }
+.compass-trigram-symbol { font-size: 20px; }
+.compass-degree { font-size: 9px; }
+.compass-hub { fill: #fffaf0; stroke: #806b46; stroke-width: 1; }
+.compass-crosshair { stroke: #b53327; stroke-width: .8; }
+.compass-pointer, .compass-center { fill: #b53327; }
 .compass-info { min-width: 0; }
-.compass-reading { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.compass-readings { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.compass-readings span, .compass-readings strong { display: block; }
+.compass-readings span { color: #5e7065; font-size: .85rem; }
+.compass-readings strong { font-size: 1.65rem; font-variant-numeric: tabular-nums; }
 .compass-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .compass-actions button:disabled { background: #e1e6df; border-color: #e1e6df; color: #657369; cursor: not-allowed; }
 @media (max-width: 680px) {
