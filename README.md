@@ -40,8 +40,10 @@ descending, then date ascending. The application also provides:
   today, and the natal pillar must be selected.
 - Fixed inclusive solar windows for all 24 sitting mountains. The comparison
   date defaults to today, and the sitting mountain must be selected.
-- Annual palace stars, 24 mountains, polarity and named annual flags. Enter
-  the **effective** year yourself after applying the chosen year boundary.
+- Annual palace stars, 24 mountains, polarity and named annual flags. The
+  reference chart defaults to the current UTC+08:00 calendar year and updates
+  automatically at the new year until a year is selected manually. Its year
+  pillar uses the selected calendar year, not a Lichun or lunar-new-year boundary.
 
 ## Provisional move-in rules
 

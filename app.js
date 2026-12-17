@@ -85,6 +85,7 @@
   const today = search.utc8Today();
   $("date").value = today;
   $("solar-date").value = today;
+  $("year").value = today.slice(0, 4);
   for (const mountain of rules.MOUNTAINS) {
     option($("search-sitting"), mountain, `${mountain}山`);
     option($("search-facing"), mountain, `${mountain}向`);
@@ -332,7 +333,7 @@
     if (!/^\d{4}$/.test(rawYear)) throw new Error("請輸入有效的四位數年份。");
     const chart = rules.annualChart(Number(rawYear));
     heading(result, `${chart.pillar}年 · 大利${chart.axis}，不利${chart.direction}方`);
-    note(result, "標題僅按三煞方規則生成，並非其他神煞或方位的綜合判語。年界須自行核定。");
+    note(result, "標題僅按三煞方規則生成，並非其他神煞或方位的綜合判語。年柱按公曆年份計算。");
     grid(result, Object.entries(chart.stars).map(([palace, star]) => [`${palace}宮`, `${star}${[..."白黑碧綠黃白赤白紫"][star - 1]}`]));
     heading(result, "二十四山及已具名年神");
     table(result, ["山", "中心角", "宮", "○ 陽／● 陰", "年神"], chart.mountains.map((mountain) =>
@@ -343,5 +344,29 @@
     note(result, "未提供分金、坐煞／向煞及原刊判語，不作綜合吉凶判斷。", "pending");
   });
 
+  let annualYearManuallySet = false;
+  $("year").addEventListener("input", () => {
+    annualYearManuallySet = true;
+    if ($("year").validity.valid) {
+      $("annual-form").requestSubmit();
+    } else {
+      $("annual-results").replaceChildren();
+      $("annual-error").textContent = "請輸入 1900 至 2200 之間的有效年份。";
+    }
+  });
   $("annual-form").requestSubmit();
+  let annualRefreshTimer;
+  function refreshAnnualYear() {
+    const now = Date.now(), year = search.utc8Today(now).slice(0, 4);
+    if (!annualYearManuallySet && $("year").value !== year) {
+      $("year").value = year;
+      $("annual-form").requestSubmit();
+    }
+    window.clearTimeout(annualRefreshTimer);
+    const day = 86400000, utc8 = now + 8 * 60 * 60 * 1000;
+    annualRefreshTimer = window.setTimeout(refreshAnnualYear, day - utc8 % day + 100);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshAnnualYear(); });
+  window.addEventListener("focus", refreshAnnualYear);
+  refreshAnnualYear();
 })();
