@@ -1,128 +1,124 @@
-# Auspicious date application
+# Auspicious date: provisional move-in search
 
-Open [擇日.html](./擇日.html) locally, or deploy the static application to
-Cloudflare Workers.
+Open [擇日.html](./擇日.html) directly in a browser. The app uses the rules in
+`tongshu_population_formulas.md` supplied by the user. It runs locally or as a
+static site: there are no uploads, imports, network requests, browser storage,
+or server-side persistence. Reloading clears all inputs. Old browser data is
+neither read nor deleted. The historical workbook file in `data/` is retained
+in the repository but is not used or deployed.
 
-## Cloudflare deployment
+The main form accepts a 24-mountain sitting/facing pair and one or more
+residents' birth dates and times (HH:MM). Each search automatically runs from
+the day of the search through that date plus 365 days, inclusive (366 civil dates).
+All searches use UTC+08:00 standard
+time; other time zones and true solar time are not supported. Residents'
+natal pillars use the **calendar birth year**
+as requested, not Lichun or lunar new year. Results are ordered by stars
+descending, then date ascending. The application also provides:
 
-The Worker name is `auspicious-date`. In the Cloudflare dashboard, set the
-Workers Builds commands to:
+- Each resident's birth 八字 for reference. Birth times use UTC+08:00
+  standard time; year and month pillars follow calculated solar terms, and
+  day and hour pillars follow the selected 子時 boundary. The birth 八字 does
+  not affect search screening or scoring.
+- A three-ring 三合羅盤 can fill in sitting, facing, and measured sitting
+  angle from a phone compass. Inside the house, keep the phone flat with its
+  top pointing outward, perpendicular to the facing wall; select 啟動, grant
+  sensor permission, then select 確認. It uses the 地盤正針 for the house direction. The dial does
+  not include every traditional ring, and the sensor's north reference can
+  be magnetic; no magnetic declination correction is applied. Sensors need a
+  compatible phone, permission and a secure browser context; if unavailable,
+  enter the house direction manually.
+
+- Daily pillars, na-yin, mansion, clash and sha direction from the supplied
+  anchors. Month construction, officers, month break and daily purple-white
+  stars are limited to the documented 2027-12-01–15 interval. The 2027-12-07
+  solar-term transition is shown as two sections at 16:38 UTC+08:00.
+- Natal profiles and day-pillar comparisons using an independently verified
+  natal year pillar. Four-pillar combinations remain pending when information
+  is incomplete; the move-in search separately checks calculated day and hour
+  pillars and their four-pillar combinations.
+- Fixed inclusive solar windows for all 24 sitting mountains.
+- Annual palace stars, 24 mountains, polarity and named annual flags. Enter
+  the **effective** year yourself after applying the chosen year boundary.
+
+## Provisional move-in rules
+
+The revised document makes the solar windows a bonus, not a prerequisite.
+Dates outside them remain candidates. A date is retained if at least one
+segment passes the provisional checks; this is **not** final approval.
+The source-specific day page and hour chart are unavailable. The interface
+shows specific directional cautions and missing information without a general
+review reminder on every result.
+
+The app searches all hours of each civil date, splitting it at hour boundaries
+and calculated solar-month transitions. Intervals include their
+start and exclude their end. It calculates the year, month, day, and hour
+pillars for each interval, with the selected 00:00 or 23:00 子時 day boundary.
+Each interval's expandable detail groups its pillars, almanac, directions and
+resident comparisons; the summary shows its initial-screen status and reasons.
+
+Intervals are provisionally excluded for the calculated almanac's relevant
+day/hour prohibitions, resident day/hour taboos, a full four-pillar 箭刃 or
+回頭貢殺 match, or calculated monthly five-yellow in the sitting palace.
+The app continues to check every resident conservatively; the selected
+primary residents are labelled but are not given weaker checks. It shows
+annual 太歲／歲破, annual and monthly 三煞, and sitting-palace annual and
+monthly stars. The annual and monthly 三煞 sector is a conservative ±45°
+warning, not an automatic release or rejection; annual 三煞 requires human
+review and monthly 三煞 is an avoid-use warning. Sitting/facing are checked
+separately. If a measured sitting angle is not supplied, the mountain center
+is used and the result is marked pending. An angle can identify the nearest
+boundary, but no unverified 兼山 threshold is inferred.
+
+Scores are one base star, plus two for 到山 or one for 到向／三合 (strongest
+only), one if all residents have a beneficial day match, and one if the same
+provisionally screened hour benefits all residents. Results can range from one
+to five stars. An hour passes this initial screen only when its
+time-god is 吉, its 宜 includes 入宅, its 忌 does not prohibit 入宅, 移徙 or
+諸事不宜, and no resident has the implemented natal or complete-course
+taboos. If the applicable day section says 餘事勿取 without 宜入宅, the
+interval is excluded. The initial-screen label does not mean that the original
+book or all direction rules have been verified. These are application-specific
+provisional criteria, **not** a course-defined scoring system, a traditional
+universal five-star scale, or evidence of a perfect date.
+
+The bundled [lunar-javascript](https://github.com/6tail/lunar-javascript)
+1.7.9 supplies calculated lunar dates, solar-term times, day/hour 宜忌,
+time-gods, and monthly center stars. Month stars fly forward into the sitting
+palace. This is a named computational source, not a verified copy of the
+supplied 通書 or its star chart. Source lists, interval exclusions and matched
+pillar positions are
+shown on each candidate. The project is distributed under the MIT license;
+the original license is included in `vendor/LICENSE`. The
+[published guide](https://www.ososn.com/zh-TW/wiki/kanyu/jichu/zeri)
+describes common exclusion and time-god practices; the user's document
+supplies solar windows and natal formulas.
+
+All results remain **pending review**: original book-specific rules and
+source pages, compatibility of the calculated solar-term instants and star
+rules with that book, other direction taboos, day/hour flying stars and true
+solar time are not fully assessed. Candidate intervals can lack an explicit
+daily 宜入宅 and are flagged. The source document verifies only selected examples.
+There are no complete bed or ground-breaking workflows. A match, including
+five stars, is not authorization to use a date.
+
+The revised document's 2024-06-05 example says 庚戌, but its own 2027-12-01
+anchor and 60-day formula produce 庚子, as does the almanac library; the user
+chose to retain the formula. Thus the calculated pre-/post-芒種 officers are
+危／破 rather than the document's 執／定. The 07:00–09:00 辰時 still computes
+as 庚辰. The library places 芒種 at 12:09:54 UTC+08:00, close to the cited
+12:10 rounded time. The conflicting course example remains pending review.
+
+## Build and tests
+
+Run `sh scripts/build-static.sh` to produce the static site in `dist/`; the
+script removes the old generated workbook asset. Cloudflare Workers Builds can
+use `npm run build` followed by `npx wrangler deploy`.
+
+On macOS, run the focused formula tests with:
 
 ```sh
-npm run build
-npx wrangler deploy
+/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc formulas.js tests/formulas.test.js
+/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc vendor/lunar.js formulas.js search.js tests/search.test.js
+/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc formulas.js search.js compass.js tests/compass.test.js
 ```
-
-Enter `npm run build` as the **Build command** and `npx wrangler deploy` as
-the **Deploy command**. The build step creates `dist/` before Wrangler uploads
-it. Workers Builds does not run the `build.command` in `wrangler.jsonc`, so
-leaving the dashboard Build command empty causes Wrangler to fail because
-`dist/` is missing.
-
-The build script copies the application into `dist/index.html` for the site
-root and `dist/擇日.html` for the original named URL, and includes the bundled
-2027 data. Only `dist/` is uploaded; tests, repository files, and the local
-Python environment are not published. The build adds no application
-dependencies.
-
-To verify the asset upload configuration without deploying:
-
-```sh
-npx wrangler deploy --dry-run
-```
-
-## Browser data
-
-The 2027 workbooks in `data/seed-2027.json` are published as a public static
-asset and loaded into a visitor's browser on first use. They are stored in that
-browser's local storage/IndexedDB; the Worker does not store visitor data.
-Changes made in one browser do not transfer to another browser or to a local
-file opened from disk. Existing local imports do not automatically transfer to
-the hosted site.
-
-The imported 2027 almanac extraction is an OCR draft: its date records are
-marked `draft`/`partial`, and its supporting notes and review issues are kept.
-The bed, ground-breaking, and move-in books retain their source verification
-fields; missing page or verification values remain blank and are not inferred.
-These datasets are not confirmation that any date or time is suitable.
-
-## Annual flying stars
-
-The date-result nine-palace chart calculates its annual stars from the selected
-date's solar year (changing at Lichun), using the annual center star and forward
-flight across all nine palaces. It does not require or use an uploaded annual
-direction chart for these star numbers. For 2027 after Lichun, nine-purple is
-in the center and four-green is in the south. The separate mountain/facing
-layers still use the home's period and orientation; those are not annual stars.
-Hour-star entries numbered 1, 6, 8, or 9 are emphasized with a gold background,
-border and bold text in every palace, without an additional indicator badge. This is a display-only
-highlight, not an approval or a change to the filtering rules.
-
-## Candidate star ratings
-
-Retained date cards show a 1–5-star favorable-match indicator: one base star,
-up to two solar-match points (to-mountain: two; to-facing or either triad: one),
-one point when every person's day match has a benefit, and one point when a
-retained hour benefits every person. Solar points use the strongest match,
-not a sum; excluded hours and unresolved solar matches add no points.
-The rating does not change filtering, ordering, or review/authorization status.
-More stars mean more favorable matches, not a reviewed or approved date.
-All retained result cards are displayed by date descending (latest first),
-including move-in, bed, ground-breaking, and diagonal-sitting results.
-This display order takes precedence over solar rank without changing filtering
-or the underlying candidate data.
-
-## Filtered date details
-
-Each retained date displays its matching Tongshu daily details beneath the star
-rating, expanded by default. The panel includes daily facts, activities and
-conditions, hour excerpts, markers, events, and extra fields when present.
-Missing dates show an explicit notice rather than borrowing another date's data; hour
-excerpts do not replace the course's permitted hours.
-
-The layout uses a daily-facts grid, separate activity judgments, and an
-hour-excerpt table. Activities appear in compact wrapping lists under `宜` and
-`忌`, without counts or the `項目：` prefix; source conditions and other judgment
-categories remain intact, and empty groups are omitted.
-Source labels, record IDs, evidence expanders, and review
-metadata are hidden from this panel; the underlying data remains stored.
-Missing fields are explicit, and secondary sections support expand-all and
-collapse controls. These display changes do not alter filtering, ratings,
-or the result card's pending-review/authorization status.
-The hour table draws half-filled, hollow, and solid circles for the corresponding
-source symbols, with accessible labels. Missing symbol/quality and restriction
-values appear as empty cells; other quality text is retained.
-Day markers identify special days (for example, 天臘之辰 or 諸神朝天);
-date events show occurrences recorded in the almanac, with any supplied times
-and notes. Both sections display names rather than internal category codes.
-In extra fields, `正沖` identifies the source's clashing sexagenary year and age,
-while `的呼` retains its original term without assigning an unverified meaning.
-An embedded `的呼` suffix is separated for display and is not repeated when an
-identical standalone value exists. Different values and incomplete text are
-preserved; source records and filtering are unchanged, and no Gregorian birth
-year or age correction is inferred.
-
-## Diagonal-sitting move-in/incense filtering
-
-For NE, SE, SW, and NW sitting houses, move-in/incense candidates come directly
-from the Tongshu's original day pillars rather than a neighboring cardinal
-course table. Every owner's natal-table taboos are checked first; a favorable
-day match is not required. Next, annual three-sha is checked against the measured
-rear/sitting degree, using the existing broad sector (45 degrees either side
-of its center, inclusive boundaries) and the solar year changing at Lichun.
-A blocked solar year cannot be used for move-in/incense at that sitting angle.
-On a date crossing Lichun, both years must pass before retaining the whole date.
-
-Passing dates continue through all twelve complete hour-pillar natal checks,
-the existing solar-to-mountain/facing/triad date ranges, and sitting-palace hour
-five-yellow exclusions. Excluded dates and hours keep their reasons. Results
-remain pending review for purpose, original permitted hours, complete course,
-and other mountain checks; passing these filters is not authorization.
-Bed and ground-breaking diagonal workflows remain unchanged.
-The solar table covers all 24 mountains. The twelve rows from `壬` through `巳`
-were transcribed from the user-supplied solar-period table screenshot
-(2026-10-13, 21:27:19), including both triad columns and inclusive date ranges.
-They are shared by the displayed reference table and date filters; the original
-twelve rows from `丙` through `亥` remain unchanged. These are fixed month/day
-ranges, not newly calculated solar transit times. Missing solar-table mountains
-still produce an explicit blocking message; no adjacent mountain is substituted.
