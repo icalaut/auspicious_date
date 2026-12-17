@@ -36,8 +36,10 @@ descending, then date ascending. The application also provides:
 - Natal profiles and day-pillar comparisons using an independently verified
   natal year pillar. Four-pillar combinations remain pending when information
   is incomplete; the move-in search separately checks calculated day and hour
-  pillars and their four-pillar combinations.
-- Fixed inclusive solar windows for all 24 sitting mountains.
+  pillars and their four-pillar combinations. The reference date defaults to
+  today, and the natal pillar must be selected.
+- Fixed inclusive solar windows for all 24 sitting mountains. The comparison
+  date defaults to today, and the sitting mountain must be selected.
 - Annual palace stars, 24 mountains, polarity and named annual flags. Enter
   the **effective** year yourself after applying the chosen year boundary.
 

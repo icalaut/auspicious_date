@@ -65,8 +65,8 @@
       <div class="section-heading"><span>02</span><div><h2 id="daily-title">日課與本命參考</h2><p>公曆日期以 UTC+08:00 的民用日為準；本命請輸入已核定的年柱。</p></div></div>
       <form id="daily-form">
         <div class="fields">
-          <label>查詢日期<input id="date" type="date" min="1900-01-01" max="2200-12-31" value="2027-12-01" required></label>
-          <label>本命年柱<select id="natal" required></select></label>
+          <label>查詢日期<input id="date" type="date" min="1900-01-01" max="2200-12-31" required></label>
+          <label>本命年柱<select id="natal" required><option value="">請選擇本命年柱</option></select></label>
         </div>
         <button type="submit">查看日課</button>
       </form>
@@ -78,8 +78,8 @@
       <div class="section-heading"><span>03</span><div><h2 id="solar-title">入宅太陽窗口</h2><p>以坐山查固定公曆月日；太陽窗口並不包含其他入宅條件。</p></div></div>
       <form id="solar-form">
         <div class="fields">
-          <label>坐山<select id="mountain" required></select></label>
-          <label>比對日期<input id="solar-date" type="date" min="1900-01-01" max="2200-12-31" value="2027-12-01" required></label>
+          <label>坐山<select id="mountain" required><option value="">請選擇坐山</option></select></label>
+          <label>比對日期<input id="solar-date" type="date" min="1900-01-01" max="2200-12-31" required></label>
         </div>
         <button type="submit">查看窗口</button>
       </form>

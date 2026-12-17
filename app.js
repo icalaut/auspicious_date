@@ -10,9 +10,7 @@
     select.append(element);
   }
   rules.pillars.forEach((value) => option($("natal"), value));
-  $("natal").value = "己未";
   rules.MOUNTAINS.forEach((value) => option($("mountain"), value));
-  $("mountain").value = "丁";
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -84,6 +82,9 @@
   const monthDay = (number) => `${String(Math.floor(number / 100)).padStart(2, "0")}-${String(number % 100).padStart(2, "0")}`;
 
   const search = window.MoveInSearch;
+  const today = search.utc8Today();
+  $("date").value = today;
+  $("solar-date").value = today;
   for (const mountain of rules.MOUNTAINS) {
     option($("search-sitting"), mountain, `${mountain}山`);
     option($("search-facing"), mountain, `${mountain}向`);
@@ -342,5 +343,5 @@
     note(result, "未提供分金、坐煞／向煞及原刊判語，不作綜合吉凶判斷。", "pending");
   });
 
-  ["daily-form", "solar-form", "annual-form"].forEach((id) => $(id).requestSubmit());
+  $("annual-form").requestSubmit();
 })();
