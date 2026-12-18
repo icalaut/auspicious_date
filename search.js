@@ -4,7 +4,6 @@
   const MS_PER_DAY = 86400000;
   const moveIn = ["入宅", "移徙"];
   const allForbidden = ["诸事不宜", "諸事不宜"];
-  const remainingForbidden = ["馀事勿取", "余事勿取", "餘事勿取"];
   const directionAngle = { 北: 0, 東: 90, 南: 180, 西: 270 };
   const charts = new Map();
 
@@ -158,7 +157,7 @@
       const combinations = profiles.map((profile) => rules.combinedNatal(profile, [hour.year, hour.month, hour.dayPillar, hour.pillar]));
       const reasons = [];
       if (containsAny(hour.dayJi, [...moveIn, ...allForbidden]) || containsAny(hour.dayYi, allForbidden)) reasons.push("日忌入宅／移徙或諸事不宜");
-      if (containsAny(hour.dayYi, remainingForbidden) && !containsAny(hour.dayYi, ["入宅"])) reasons.push("日宜餘事勿取且未列入宅");
+      if (!containsAny(hour.dayYi, ["入宅"])) reasons.push("日宜未列入宅");
       if (hour.luck !== "吉") reasons.push(`天神${hour.luck}`);
       if (!containsAny(hour.yi, ["入宅"])) reasons.push("時宜未列入宅");
       if (containsAny(hour.ji, [...moveIn, ...allForbidden]) || containsAny(hour.yi, allForbidden)) reasons.push("時忌入宅／移徙或諸事不宜");
@@ -179,7 +178,7 @@
     if (hours.some((hour) => hour.direction.yearShaSitting)) warnings.push("年三煞方臨坐山");
     if (hours.some((hour) => hour.direction.monthShaSitting)) warnings.push("月三煞方臨坐山（避用提示）");
     if (hours.some((hour) => hour.direction.sittingFlags.length || hour.direction.facingFlags.length)) warnings.push("太歲或歲破臨坐山／向首");
-    if (hours.some((hour) => !containsAny(hour.dayYi, ["入宅"]))) warnings.push("部分時段的計算日宜未列入宅");
+    if (hours.some((hour) => !containsAny(hour.dayYi, ["入宅"]))) warnings.push("部分時段的計算日宜未列入宅，已排除");
     return { date, day, windows, source, hours, warnings, residentMatches: best.hour.dayMatches,
       points: best.points, stars: best.stars, bestHour: best.hour };
   }

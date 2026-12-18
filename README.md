@@ -78,11 +78,12 @@ boundary, but no unverified 兼山 threshold is inferred.
 Scores are one base star, plus two for 到山 or one for 到向／三合 (strongest
 only), one if all residents have a beneficial day match, and one if the same
 provisionally screened hour benefits all residents. Results can range from one
-to five stars. An hour passes this initial screen only when its
-time-god is 吉, its 宜 includes 入宅, its 忌 does not prohibit 入宅, 移徙 or
-諸事不宜, and no resident has the implemented natal or complete-course
-taboos. If the applicable day section says 餘事勿取 without 宜入宅, the
-interval is excluded. The initial-screen label does not mean that the original
+to five stars. An interval passes this initial screen only when both its
+applicable day 宜 and hour 宜 include 入宅, its time-god is 吉, neither
+day nor hour 忌 prohibits 入宅, 移徙 or 諸事不宜, and no resident has the
+implemented natal or complete-course taboos. Day 宜 is evaluated separately
+for each interval because it can change at a solar term or the selected
+子時 boundary. The initial-screen label does not mean that the original
 book or all direction rules have been verified. These are application-specific
 provisional criteria, **not** a course-defined scoring system, a traditional
 universal five-star scale, or evidence of a perfect date.
@@ -102,8 +103,7 @@ supplies solar windows and natal formulas.
 All results remain **pending review**: original book-specific rules and
 source pages, compatibility of the calculated solar-term instants and star
 rules with that book, other direction taboos, day/hour flying stars and true
-solar time are not fully assessed. Candidate intervals can lack an explicit
-daily 宜入宅 and are flagged. The source document verifies only selected examples.
+solar time are not fully assessed. The source document verifies only selected examples.
 There are no complete bed or ground-breaking workflows. A match, including
 five stars, is not authorization to use a date.
 

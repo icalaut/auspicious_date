@@ -113,6 +113,21 @@
   equal(result.excluded, "noHours", "explicitly forbidden hour excluded");
   result = search.evaluateDate("2027-07-11", "丁", [natal], { loadAlmanac: () => {
     const data = sample();
+    data.hours[0].dayYi = ["嫁娶"];
+    return data;
+  } });
+  equal([result.excluded, result.hours[0].reasons.includes("日宜未列入宅")], ["noHours", true],
+    "day without explicit move-in approval is excluded even when the hour permits it");
+  result = search.evaluateDate("2027-07-11", "丁", [natal], { loadAlmanac: () => {
+    const data = sample();
+    data.hours.push({ ...data.hours[0], from: "11:00", to: "13:00", dayYi: ["餘事勿取"] });
+    return data;
+  } });
+  equal(result.hours.map((hour) => hour.eligible), [true, false],
+    "daily approval is checked separately for each interval");
+  equal(result.bestHour.dayYi.includes("入宅"), true, "best interval has daily move-in approval");
+  result = search.evaluateDate("2027-07-11", "丁", [natal], { loadAlmanac: () => {
+    const data = sample();
     data.hours[0].direction.monthStar = 5;
     return data;
   } });
@@ -148,6 +163,9 @@
     || found.excludedDates.some((date) => date.date === found.endDate), true, "end date is evaluated");
   equal(found.candidates.some((candidate) => !candidate.windows.length), true, "real candidates include dates outside solar windows");
   equal(found.candidates.every((candidate) => candidate.stars >= 1 && candidate.stars <= 5 && candidate.hours.some((hour) => hour.eligible)), true, "scores and screened intervals");
+  equal(found.candidates.length > 0 && found.candidates.every((candidate) =>
+    candidate.hours.filter((hour) => hour.eligible).every((hour) => hour.dayYi.includes("入宅") && hour.yi.includes("入宅"))),
+  true, "every eligible real interval has daily and hourly move-in approval");
   equal(found.candidates.every((candidate, i, all) => !i || all[i - 1].stars > candidate.stars
     || (all[i - 1].stars === candidate.stars && all[i - 1].date < candidate.date)), true, "rank then chronological ordering");
   print(`${count} search checks passed`);
