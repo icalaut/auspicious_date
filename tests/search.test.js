@@ -111,6 +111,47 @@
     return data;
   } });
   equal(result.excluded, "noHours", "explicitly forbidden hour excluded");
+  const withoutHourMoveIn = () => {
+    const data = sample();
+    data.hours[0].yi = ["嫁娶"];
+    return data;
+  };
+  result = search.evaluateDate("2027-07-11", "丁", [natal, rules.natalProfile("乙丑")], { loadAlmanac: withoutHourMoveIn });
+  equal([result.hours[0].eligible, result.hours[0].eligibleByBenefits, result.hours[0].reasons],
+    [true, true, []], "one resident with two benefits allows an otherwise eligible hour");
+  equal(result.hours[0].matches.map((match) => match.benefits.length), [2, 1],
+    "other residents need not have two benefits");
+  result = search.evaluateDate("2027-07-11", "丁", [rules.natalProfile("乙丑"), rules.natalProfile("乙丑")],
+    { loadAlmanac: withoutHourMoveIn });
+  equal([result.excluded, result.hours[0].eligibleByBenefits], ["noHours", false],
+    "one benefit for each of two residents cannot be combined");
+  for (const pillar of ["丙寅", "丁卯"]) {
+    result = search.evaluateDate("2027-07-11", "丁", [natal], { loadAlmanac: () => {
+      const data = withoutHourMoveIn();
+      data.hours[0].pillar = pillar;
+      return data;
+    } });
+    equal([result.excluded, result.hours[0].eligibleByBenefits, result.hours[0].reasons],
+      ["noHours", false, ["時宜未列入宅"]], "fewer than two benefits cannot waive the hour requirement");
+  }
+  for (const [field, value] of [["dayYi", ["嫁娶"]], ["dayJi", ["移徙"]], ["ji", ["入宅"]], ["luck", "凶"]]) {
+    result = search.evaluateDate("2027-07-11", "丁", [natal], { loadAlmanac: () => {
+      const data = withoutHourMoveIn();
+      data.hours[0][field] = value;
+      return data;
+    } });
+    equal([result.excluded, result.hours[0].eligibleByBenefits, result.hours[0].reasons.includes("時宜未列入宅")],
+      ["noHours", false, true], `other exclusion (${field}) cannot be waived`);
+  }
+  result = search.evaluateDate("2027-07-11", "丁", [natal], { loadAlmanac: () => {
+    const data = withoutHourMoveIn();
+    data.hours[0].direction.monthStar = 5;
+    return data;
+  } });
+  equal([result.excluded, result.hours[0].eligibleByBenefits], ["noHours", false],
+    "monthly five yellow cannot be waived");
+  result = search.evaluateDate("2027-07-11", "丁", [natal], { loadAlmanac: sample });
+  equal(result.hours[0].eligibleByBenefits, false, "ordinary passing hour does not use the exception");
   result = search.evaluateDate("2027-07-11", "丁", [natal], { loadAlmanac: () => {
     const data = sample();
     data.hours[0].dayYi = ["嫁娶"];
@@ -164,8 +205,9 @@
   equal(found.candidates.some((candidate) => !candidate.windows.length), true, "real candidates include dates outside solar windows");
   equal(found.candidates.every((candidate) => candidate.stars >= 1 && candidate.stars <= 5 && candidate.hours.some((hour) => hour.eligible)), true, "scores and screened intervals");
   equal(found.candidates.length > 0 && found.candidates.every((candidate) =>
-    candidate.hours.filter((hour) => hour.eligible).every((hour) => hour.dayYi.includes("入宅") && hour.yi.includes("入宅"))),
-  true, "every eligible real interval has daily and hourly move-in approval");
+    candidate.hours.filter((hour) => hour.eligible).every((hour) => hour.dayYi.includes("入宅")
+      && (hour.yi.includes("入宅") || (hour.eligibleByBenefits && hour.matches.some((match) => match.benefits.length >= 2))))),
+  true, "eligible real intervals meet daily approval and hourly approval or the benefit exception");
   equal(found.candidates.every((candidate, i, all) => !i || all[i - 1].stars > candidate.stars
     || (all[i - 1].stars === candidate.stars && all[i - 1].date < candidate.date)), true, "rank then chronological ordering");
   print(`${count} search checks passed`);

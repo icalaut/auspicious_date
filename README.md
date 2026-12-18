@@ -78,11 +78,13 @@ boundary, but no unverified 兼山 threshold is inferred.
 Scores are one base star, plus two for 到山 or one for 到向／三合 (strongest
 only), one if all residents have a beneficial day match, and one if the same
 provisionally screened hour benefits all residents. Results can range from one
-to five stars. An interval passes this initial screen only when both its
-applicable day 宜 and hour 宜 include 入宅, its time-god is 吉, neither
-day nor hour 忌 prohibits 入宅, 移徙 or 諸事不宜, and no resident has the
-implemented natal or complete-course taboos. Day 宜 is evaluated separately
-for each interval because it can change at a solar term or the selected
+to five stars. An interval's applicable day 宜 must include 入宅. Its hour 宜
+must also include 入宅, except when the only exclusion reason is its absence
+from hour 宜 and at least one resident has two or more hour benefits; such
+intervals are identified in the result. All other screening rules still
+apply, including a 吉 time-god, day and hour prohibitions, resident taboos,
+four-pillar combinations, and the monthly five-yellow check. Day 宜 is
+evaluated separately for each interval because it can change at a solar term or the selected
 子時 boundary. The initial-screen label does not mean that the original
 book or all direction rules have been verified. These are application-specific
 provisional criteria, **not** a course-defined scoring system, a traditional

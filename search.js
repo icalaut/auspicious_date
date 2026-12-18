@@ -165,7 +165,10 @@
       if (matches.some((match) => match.cautions.length)) reasons.push("有住戶時柱避忌");
       if (combinations.some((item) => item.returnKilling === "命中" || item.blades === "命中")) reasons.push("有住戶四柱命中回頭貢殺或箭刃全");
       if (hour.direction.monthStar === 5) reasons.push("計算月五黃到坐山宮");
-      return { ...hour, dayMatches, matches, combinations, reasons, eligible: reasons.length === 0 };
+      const eligibleByBenefits = reasons.length === 1 && reasons[0] === "時宜未列入宅"
+        && matches.some((match) => match.benefits.length >= 2);
+      if (eligibleByBenefits) reasons.pop();
+      return { ...hour, dayMatches, matches, combinations, reasons, eligibleByBenefits, eligible: reasons.length === 0 };
     });
     if (!hours.some((hour) => hour.eligible)) return { excluded: "noHours", date, hours, source };
     const solarPoints = windows.some((window) => window.kind === "到山") ? 2 : windows.length ? 1 : 0;

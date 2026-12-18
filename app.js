@@ -189,6 +189,7 @@
       element("span", hour.eligible ? "初篩通過" : "初篩排除",
         hour.eligible ? "slot-status slot-status-review" : "slot-status slot-status-excluded")
     );
+    if (hour.eligibleByBenefits) summary.append(element("span", "時宜未列入宅；住戶時相助兩項或以上", "slot-reasons"));
     if (hour.reasons.length) summary.append(element("span", hour.reasons.join("、"), "slot-reasons"));
     slot.append(summary);
 
